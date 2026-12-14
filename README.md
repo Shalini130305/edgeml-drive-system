@@ -60,7 +60,7 @@ Camera permission is required. If access was previously denied, open the browser
 
 ## Face model compatibility
 
-The app attempts MediaPipe GPU acceleration first and automatically falls back to the CPU delegate if GPU initialization is unavailable. The first model load requires an internet connection to download the MediaPipe runtime and face-landmarker model.
+The app uses the pinned `@mediapipe/tasks-vision` **0.10.17** package and loads its matching WASM runtime from jsDelivr. The runtime and JavaScript package versions must match. The app attempts GPU acceleration first and automatically falls back to the CPU delegate if GPU initialization is unavailable. The first model load requires an internet connection to download the MediaPipe runtime and face-landmarker model.
 
 ## How detection works
 
@@ -94,7 +94,7 @@ This is an educational/research prototype using face landmarks and a simple EAR 
 
 - **Camera blocked:** allow camera access for localhost in browser site settings and reload.
 - **No face detected:** improve lighting, face the camera, and remove obstructions.
-- **Model fails to load:** check internet access and reload; model/WASM assets are fetched on demand.
+- **Model fails to load / WASM 404:** confirm `package.json` pins `@mediapipe/tasks-vision` to `0.10.17`; the component must load the matching `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.17/wasm` runtime. Run `npm install` after pulling the latest `main`, then restart the dev server.
 - **Port 3004 already in use:** stop the other development server using port 3004, then run `npm run dev` again.
 - **Dependency issue:** run `npm install` after pulling the latest `main` branch.
 
