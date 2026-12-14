@@ -13,6 +13,36 @@ const RIGHT_EYE = [33, 160, 158, 133, 153, 144];
 const EAR_THRESHOLD = 0.21;
 const CLOSED_EYE_ALERT_MS = 1500;
 
+async function getCameraStream() {
+  const constraints: MediaStreamConstraints[] = [
+    { audio: false, video: { facingMode: { ideal: "user" }, width: { ideal: 1280 }, height: { ideal: 720 } } },
+    { audio: false, video: { facingMode: { ideal: "user" } } },
+    { audio: false, video: true }
+  ];
+
+  let lastError: unknown;
+  for (const constraint of constraints) {
+    try {
+      return await navigator.mediaDevices.getUserMedia(constraint);
+    } catch (error) {
+      lastError = error;
+      const name = error && typeof error === "object" && "name" in error
+        ? String((error as { name: unknown }).name)
+        : "";
+      // Retry with simpler constraints when the requested resolution/device mode
+      // cannot start. Permission and missing-device errors should be shown directly.
+      if (!["AbortError", "NotReadableError", "OverconstrainedError", "ConstraintNotSatisfiedError"].includes(name)) {
+        throw error;
+      }
+      console.warn("Camera request failed; retrying with simpler constraints.", error);
+    }
+  }
+
+  throw lastError instanceof Error
+    ? new Error(`Unable to start the camera after trying compatible settings. ${lastError.name}: ${lastError.message}. Close other apps using the camera and try again.`)
+    : new Error("Unable to start the camera. Close other apps using the camera and check macOS and Chrome camera permissions.");
+}
+
 function distance(a: {x:number;y:number}, b: {x:number;y:number}) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
@@ -86,14 +116,35 @@ export default function DriverMonitoringDashboard() {
         throw new Error("Camera API is unavailable. Open this app on localhost or HTTPS.");
       }
       // Start the webcam first so the user can immediately see the live preview.
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
-      });
+      const stream = await getCameraStream();
       streamRef.current = stream;
       if (!videoRef.current) throw new Error("Video element is not ready.");
-      videoRef.current.srcObject = stream;
-      await videoRef.current.play();
+      const video = videoRef.current;
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = stream;
+
+      // Wait for the browser to attach the camera track before starting playback.
+      await new Promise<void>((resolve, reject) => {
+        if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
+          resolve();
+          return;
+        }
+        const timeout = window.setTimeout(() => {
+          cleanup();
+          reject(new Error("Camera connected, but video metadata did not arrive. Close other camera apps and retry."));
+        }, 10000);
+        const cleanup = () => {
+          window.clearTimeout(timeout);
+          video.removeEventListener("loadedmetadata", onLoaded);
+          video.removeEventListener("error", onError);
+        };
+        const onLoaded = () => { cleanup(); resolve(); };
+        const onError = () => { cleanup(); reject(new Error("The browser could not read the camera video stream.")); };
+        video.addEventListener("loadedmetadata", onLoaded, { once: true });
+        video.addEventListener("error", onError, { once: true });
+      });
+      await video.play();
 
       setMessage("Camera is on. Loading the face detection model…");
       const vision = await FilesetResolver.forVisionTasks(WASM_URL);
@@ -175,6 +226,7 @@ export default function DriverMonitoringDashboard() {
       setStatus("error");
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
+      if (videoRef.current) videoRef.current.srcObject = null;
       landmarkerRef.current?.close();
       landmarkerRef.current = null;
     }
