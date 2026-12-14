@@ -1,10 +1,31 @@
 # EdgeML-Drive — Live Driver Drowsiness Detection
 
-A Next.js application that runs a browser-based driver drowsiness research prototype using the webcam and MediaPipe Face Landmarker.
+**Open the app locally:** [http://localhost:3004](http://localhost:3004)
 
-## Run locally on macOS
+Start the application with `npm run dev` and keep the Terminal window running. The development server is configured to use port **3004**.
 
-Requirements: Node.js 18+, npm, and a webcam.
+A Next.js web application for a browser-based driver drowsiness research prototype. It opens your webcam after you select **Start Detection** and grant camera permission. MediaPipe Face Landmarker tracks facial landmarks, and the app calculates Eye Aspect Ratio (EAR) to raise an alert when eye closure remains below the configured threshold for the configured duration.
+
+> This is an educational prototype, not a safety-certified driver monitoring system. Do not rely on it for driving decisions.
+
+## Quick local access
+
+- **Frontend:** http://localhost:3004
+- **Start camera:** Open the app, select **Start Detection**, and allow camera access in your browser.
+- **Stop camera:** Select **Stop Camera** to release the webcam.
+- **Backend:** No separate application backend is required for this browser-based prototype. Face landmark processing runs in the browser.
+
+The localhost link works only on the Mac running the development server. It is not a public website link and will not open for other GitHub visitors.
+
+## Run locally on your Mac
+
+### Requirements
+- Node.js 18 or later
+- npm
+- Built-in or USB webcam
+- Internet access for the first MediaPipe WASM/model download
+
+### Start the application
 
 ```bash
 git clone https://github.com/Shalini130305/edgeml-drive-system.git
@@ -13,76 +34,94 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3004** in your browser. Keep the terminal process running. Press Ctrl+C to stop. If that port is already occupied, Next.js will print the alternate port to use.
+Open **http://localhost:3004**. Keep Terminal running while using the app. Press `Ctrl + C` to stop the development server.
 
 If you already cloned the repository:
 
 ```bash
 cd /path/to/edgeml-drive-system
-git pull origin feature/live-drowsiness-detection
+git pull origin main
 npm install
 npm run dev
 ```
 
+The `dev` script pins Next.js to port 3004. If port 3004 is already occupied, stop the other process using it before starting this app.
+
+## Start camera and use live detection
+
+1. Open http://localhost:3004 in Chrome or another supported browser.
+2. Select **Start Detection**.
+3. When the browser asks for camera permission, choose **Allow**.
+4. Face the camera in reasonable lighting.
+5. Watch the live face/eye measurements and drowsiness warning status.
+6. Select **Stop Camera** when finished.
+
+Camera permission is required. If access was previously denied, open the browser's site settings for localhost, allow camera access, and reload the page.
+
 ## How detection works
 
-1. The user explicitly starts the camera and grants browser permission.
+1. The user starts the camera and grants browser permission.
 2. MediaPipe Face Landmarker loads its WASM runtime and face-landmark model.
-3. The browser processes webcam frames locally and reads the eye landmark coordinates.
+3. Webcam frames are processed in the browser and eye landmark coordinates are read.
 4. Eye Aspect Ratio (EAR) is calculated for both eyes and averaged.
-5. When EAR remains below a configurable heuristic threshold for the configured duration, the interface raises a drowsiness warning and optionally plays a short tone.
+5. If EAR remains below the configured heuristic threshold for the configured duration, the interface raises a drowsiness warning and can play a short tone.
 
 Default prototype settings in `src/components/DriverMonitoringDashboard.tsx`:
 - EAR threshold: 0.21
 - Eye-closure warning duration: 1.5 seconds
 - Sound warning: enabled by default
 
-These are starting heuristics, not medically or scientifically validated thresholds. They may need calibration for camera placement, lighting, glasses, face geometry and frame rate.
+These are initial heuristics, not medically or scientifically validated thresholds. Results may vary with camera placement, lighting, glasses, face geometry, and frame rate.
 
-## Privacy and credentials
+## Privacy
 
-- No login, API key, access token, or backend authentication is required for this local demo.
-- Camera access is requested only after the user presses Start Detection.
+- Camera access is requested only after the user presses **Start Detection** and grants permission.
 - Webcam frames are processed in the browser; this application does not upload them to an application server.
-- The MediaPipe WASM runtime and model are downloaded from public CDN / Google-hosted model URLs on first use; internet access is needed for the initial model load.
-- Stop Camera releases the webcam stream.
-- No camera footage is stored by this application.
+- MediaPipe WASM and model assets are downloaded from public CDN / Google-hosted URLs on first use.
+- Selecting **Stop Camera** releases the webcam stream.
+- The application does not store camera footage.
+- No login, API key, or backend authentication is required for this local demo.
 
 ## Limitations and safety
 
-This is an educational/research prototype using face landmarks and a simple EAR heuristic, not a trained drowsiness classifier and not a safety-certified driver monitoring system. False positives and false negatives are possible. It does not measure sleepiness directly and must not be used as the sole basis for driving decisions. Validate on representative data and under real-world conditions before any safety-related deployment.
+This is an educational/research prototype using face landmarks and a simple EAR heuristic. It is not a trained, validated drowsiness classifier and is not safety-certified. False positives and false negatives are possible. It does not measure sleepiness directly and must not be used as the sole basis for driving decisions. Validate on representative datasets and real-world conditions before any safety-related deployment.
 
 ## Troubleshooting
 
 - **Camera blocked:** allow camera access for localhost in browser site settings and reload.
 - **No face detected:** improve lighting, face the camera, and remove obstructions.
-- **Model fails to load:** check internet access and reload; the model/WASM assets are fetched on demand.
-- **Port 3004 busy:** use the alternate localhost port printed by Next.js.
-- **Dependency mismatch:** run `npm install` after pulling the branch.
+- **Model fails to load:** check internet access and reload; model/WASM assets are fetched on demand.
+- **Port 3004 already in use:** stop the other development server using port 3004, then run `npm run dev` again.
+- **Dependency issue:** run `npm install` after pulling the latest `main` branch.
 
 ## Technology
 
-- Next.js 15 / React 19 / TypeScript
+- Next.js 15
+- React 19
+- TypeScript
 - MediaPipe Tasks Vision Face Landmarker
-- Browser MediaDevices API and Web Audio API
+- Browser MediaDevices API
+- Web Audio API
 
-## Local development links
+## Development commands
 
-## Local development links and current run summary
+```bash
+npm install
+npm run dev
+npm run build
+npm run start
+```
 
-The frontend's current local development URL is:
+## Quick Summary
 
-- **Frontend:** http://localhost:3004
-- **Local network:** http://192.168.1.2:3004
+| Item | Current setup |
+|---|---|
+| Run project | `npm run dev` |
+| Local frontend | http://localhost:3004 |
+| Camera | Start Detection → Allow camera |
+| Stop camera | Stop Camera |
+| Detection | MediaPipe Face Landmarker + EAR heuristic |
+| Backend | Not required for this browser prototype |
+| Build check | `npm run build` |
 
-> **Note:** These are temporary development URLs, not public deployment links. They work only while `npm run dev` is running. Use **http://localhost:3004** for the current setup. If the port is occupied, use the alternate URL printed by Next.js. The current EdgeML-Drive demo does not require a separate application backend: webcam processing and MediaPipe inference run in the browser.
-
-### Current project summary
-- Frontend framework: Next.js 15 / React 19 / TypeScript
-- Live detection: MediaPipe Face Landmarker with Eye Aspect Ratio (EAR) heuristic
-- Frontend URL for this local run: http://localhost:3004
-- Network URL for this local run: http://192.168.1.2:3004
-- Backend: Not required for this browser-based prototype
-- Start command: `npm run dev`
-- Install command: `npm install`
-- Build check: `npm run build`
+**Important:** Keep the development server running in Terminal. The localhost link is available only on the Mac running the app; it is not a public deployment link.
