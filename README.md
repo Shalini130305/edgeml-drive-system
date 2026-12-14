@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EdgeML-Drive X — Driver Drowsiness Monitoring
 
-## Getting Started
+A Next.js web interface for an EdgeML driver-monitoring prototype. The browser can display a live webcam preview after you grant camera permission. **The current repository does not yet include an integrated trained drowsiness model for real camera-based inference.** Eye, head-position, emotion, biometric and model-performance values shown in the prototype are illustrative placeholders and must not be treated as safety measurements.
 
-First, run the development server:
+## Run locally on your Mac
+
+### 1. Requirements
+- Node.js 18 or later
+- npm
+- A webcam (built-in or USB)
+
+### 2. Start the application
+Open Terminal and run:
+
+```bash
+git clone https://github.com/Shalini130305/edgeml-drive-system.git
+cd edgeml-drive-system
+npm install
+npm run dev
+```
+
+Open the local application:
+
+**[▶ Open EdgeML-Drive X — http://localhost:3000](http://localhost:3000)**
+
+Keep the Terminal window running while using the app. Press `Ctrl + C` to stop the development server.
+
+### 3. Enable the webcam
+1. Open the app at `http://localhost:3000`.
+2. Navigate to **Live Demo → Driver Monitoring Dashboard**.
+3. Select **Start Camera**.
+4. Allow camera access in your browser when prompted.
+5. Select **Stop Camera** to release the webcam.
+
+Camera access normally requires localhost or HTTPS. If permission was denied, update the browser's site settings and reload the page.
+
+## What is live, and what is not?
+
+| Capability | Current status |
+|---|---|
+| Browser webcam preview | Live after permission is granted |
+| Camera start/stop and stream cleanup | Implemented |
+| Actual face landmark detection | Not integrated |
+| Actual eye-closure / EAR analysis | Not integrated |
+| Actual drowsiness classification from webcam | Not integrated |
+| Emotion, biometric and federated-learning panels | Demonstration/simulated UI; not physical sensor or model output |
+
+The live camera box is a preview guide, not a computer-vision detection result. No drowsiness score or alert from this UI should be used to make driving decisions.
+
+## Next implementation milestone for true live AI detection
+
+To make this a genuine live drowsiness detector, integrate a browser-compatible face-landmark model (for example, MediaPipe Face Landmarker), calculate eye aspect ratio / eye-closure duration and optionally head-pose indicators from landmarks, smooth predictions over time, and trigger a clear warning only after validated thresholds. Evaluate on representative datasets and real-world lighting conditions before making accuracy claims or using it for safety-critical decisions.
+
+## Technology
+- Next.js 15 / React 19
+- TypeScript
+- Tailwind CSS
+- Recharts and Lucide icons
+
+## Privacy
+The camera stream is requested by the browser only after the user presses **Start Camera** and grants permission. Stop the camera when finished. The current frontend preview does not upload webcam frames to a server.
+
+## Development commands
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+npm run build
+npm run start
+``
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
