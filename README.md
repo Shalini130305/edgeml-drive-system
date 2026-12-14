@@ -92,7 +92,8 @@ This is an educational/research prototype using face landmarks and a simple EAR 
 
 ## Troubleshooting
 
-- **Camera blocked:** allow camera access for localhost in browser site settings and reload.
+- **Camera blocked:** allow camera access for localhost in Chrome site settings and in macOS System Settings → Privacy & Security → Camera, then reload.
+- **Camera startup timeout / AbortError:** close FaceTime, Zoom, Meet and other apps using the webcam. The app retries camera startup with simpler video constraints if the preferred resolution cannot initialize. If it still fails, quit and reopen Chrome and check that the built-in/USB camera works in another app.
 - **No face detected:** improve lighting, face the camera, and remove obstructions.
 - **Model fails to load / WASM 404:** confirm `package.json` pins `@mediapipe/tasks-vision` to `0.10.17`; the component must load the matching `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.17/wasm` runtime. Run `npm install` after pulling the latest `main`, then restart the dev server.
 - **Port 3004 already in use:** stop the other development server using port 3004, then run `npm run dev` again.
