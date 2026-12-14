@@ -106,3 +106,13 @@ npm install
 ```
 
 The lockfile may be refreshed by `npm install` to match the current manifest. Do not delete your source files.
+
+---
+
+## Quick Summary
+
+**Run the project:** `npm run dev`
+
+**Open the local application:** [▶ http://localhost:3000](http://localhost:3000)
+
+**Important:** Keep the development server running in Terminal. This localhost link works only on the Mac running the app; it is not a public deployment link.
