@@ -65,3 +65,12 @@ This is an educational/research prototype using face landmarks and a simple EAR 
 - Next.js 15 / React 19 / TypeScript
 - MediaPipe Tasks Vision Face Landmarker
 - Browser MediaDevices API and Web Audio API
+
+## Local development links
+
+The frontend is currently running on the development machine at:
+
+- **Frontend:** http://localhost:3004
+- **Local network:** http://192.168.1.2:3004
+
+> These are temporary development URLs, not public deployment links. They work only while `npm run dev` is running. Next.js may select a different port if 3004 is occupied; always use the URL printed in the terminal. The current EdgeML-Drive demo does not require a separate application backend: webcam processing and MediaPipe inference run in the browser.
