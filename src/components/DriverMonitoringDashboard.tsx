@@ -55,15 +55,18 @@ export default function DriverMonitoringDashboard() {
         } 
       });
       
+      streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        streamRef.current = stream;
-        setIsCameraActive(true);
-        setIsProcessing(true);
+        await videoRef.current.play();
       }
+      setIsCameraActive(true);
+      setIsProcessing(false);
+      setAlerts(["Camera connected. Live video is available; AI inference is not connected in this browser demo."]);
     } catch (err) {
       console.error("Error accessing camera:", err);
-      setCameraError("Unable to access camera. Please grant camera permissions.");
+      const message = err instanceof Error ? err.message : "Unknown camera error";
+      setCameraError(`Unable to access camera: ${message}. Allow camera permission and use localhost or HTTPS.`);
       setIsCameraActive(false);
     }
   };
@@ -88,50 +91,8 @@ export default function DriverMonitoringDashboard() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!isCameraActive) return;
-
-    // Simulate real-time emotion detection updates when camera is active
-    const interval = setInterval(() => {
-      const emotions: ("Alert" | "Drowsy" | "Sleeping" | "Stressed")[] = [
-        "Alert",
-        "Alert",
-        "Alert",
-        "Drowsy",
-        "Stressed",
-      ];
-      const randomEmotion = emotions[Math.floor(Math.random() * emotions.length)];
-      const eyesClosed = randomEmotion === "Sleeping" || Math.random() > 0.9;
-      const headPositions = ["Forward", "Left", "Right", "Down"];
-      const headPosition =
-        headPositions[Math.floor(Math.random() * headPositions.length)];
-
-      const newState: DriverState = {
-        emotion: randomEmotion,
-        confidence: 85 + Math.floor(Math.random() * 15),
-        eyesClosed,
-        headPosition,
-        attentionLevel: randomEmotion === "Alert" ? 90 + Math.floor(Math.random() * 10) : 40 + Math.floor(Math.random() * 40),
-      };
-
-      setDriverState(newState);
-
-      // Generate alerts
-      if (randomEmotion === "Drowsy" || randomEmotion === "Sleeping") {
-        setAlerts((prev) => [
-          `${new Date().toLocaleTimeString()}: Drowsiness detected - ${randomEmotion}`,
-          ...prev.slice(0, 4),
-        ]);
-      } else if (eyesClosed) {
-        setAlerts((prev) => [
-          `${new Date().toLocaleTimeString()}: Eyes closed detected`,
-          ...prev.slice(0, 4),
-        ]);
-      }
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [isCameraActive]);
+  // Camera access supplies a live preview only. This component does not run model inference.
+  // The state cards below are placeholders until a trained model is integrated.
 
   const getEmotionColor = (emotion: string) => {
     switch (emotion) {
@@ -207,7 +168,7 @@ export default function DriverMonitoringDashboard() {
                 </div>
               )}
 
-              {/* Face Detection Overlay (when camera is active) */}
+              {/* Preview guide only (not a detected face bounding box) */}
               {isCameraActive && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                   <div className="relative">
@@ -244,14 +205,14 @@ export default function DriverMonitoringDashboard() {
               {isProcessing && (
                 <div className="absolute top-4 left-4 flex items-center gap-2 bg-black/70 px-3 py-1.5 rounded-full">
                   <Brain className="w-4 h-4 text-purple-400 animate-pulse" />
-                  <span className="text-xs text-white">Vision Transformer Active</span>
+                  <span className="text-xs text-white">Camera active · AI model not connected</span>
                 </div>
               )}
 
               {/* FPS Counter */}
               {isCameraActive && (
                 <div className="absolute top-4 right-4 bg-black/70 px-3 py-1.5 rounded text-xs text-white">
-                  30 FPS
+                  LIVE
                 </div>
               )}
 
@@ -339,9 +300,10 @@ export default function DriverMonitoringDashboard() {
 
               {/* Model Info */}
               <div className="pt-4 border-t">
+                <p className="text-xs text-amber-600 mb-2">Demo limitation: eye, head and emotion indicators are placeholders, not camera-derived predictions.</p>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Brain className="w-4 h-4" />
-                  <span>Vision Transformer Model v3.2 | Edge Computing</span>
+                  <span>Camera preview only · trained drowsiness model not connected</span>
                 </div>
               </div>
             </div>
@@ -361,7 +323,7 @@ export default function DriverMonitoringDashboard() {
             {alerts.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <Heart className="w-8 h-8 mx-auto mb-2 text-green-500" />
-                <p>All systems normal - Driver is alert</p>
+                <p>Camera preview only. No AI safety classification is running.</p>
               </div>
             ) : (
               alerts.map((alert, index) => (
