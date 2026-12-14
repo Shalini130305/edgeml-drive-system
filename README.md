@@ -2,6 +2,19 @@
 
 A Next.js web interface for an EdgeML driver-monitoring prototype. The browser can display a live webcam preview after you grant camera permission. **The current repository does not yet include an integrated trained drowsiness model for real camera-based inference.** Eye, head-position, emotion, biometric and model-performance values shown in the prototype are illustrative placeholders and must not be treated as safety measurements.
 
+## Quick local access
+
+<details>
+<summary><strong>Open EdgeML-Drive X on your Mac</strong></summary>
+
+When the development server is running (`npm run dev`), open this link:
+
+**[▶ Open EdgeML-Drive X — http://localhost:3000](http://localhost:3000)**
+
+This is a local-only link. It works on the same Mac where the Next.js development server is running; it is not a public website link and will not open for other GitHub visitors.
+
+</details>
+
 ## Run locally on your Mac
 
 ### 1. Requirements
@@ -66,7 +79,7 @@ The camera stream is requested by the browser only after the user presses **Star
 npm run dev
 npm run build
 npm run start
-``
+```
 
 ## Dependency installation note
 
@@ -93,4 +106,3 @@ npm install
 ```
 
 The lockfile may be refreshed by `npm install` to match the current manifest. Do not delete your source files.
-
