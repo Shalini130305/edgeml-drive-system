@@ -13,13 +13,13 @@ npm install
 npm run dev
 ```
 
-Open the exact localhost URL printed by Next.js (normally http://localhost:3000). Keep the terminal process running. Press Ctrl+C to stop.
+Open **http://localhost:3004** in your browser. Keep the terminal process running. Press Ctrl+C to stop. If that port is already occupied, Next.js will print the alternate port to use.
 
 If you already cloned the repository:
 
 ```bash
 cd /path/to/edgeml-drive-system
-git pull origin main
+git pull origin feature/live-drowsiness-detection
 npm install
 npm run dev
 ```
@@ -57,7 +57,7 @@ This is an educational/research prototype using face landmarks and a simple EAR 
 - **Camera blocked:** allow camera access for localhost in browser site settings and reload.
 - **No face detected:** improve lighting, face the camera, and remove obstructions.
 - **Model fails to load:** check internet access and reload; the model/WASM assets are fetched on demand.
-- **Port 3000 busy:** use the alternate localhost port printed by Next.js.
+- **Port 3004 busy:** use the alternate localhost port printed by Next.js.
 - **Dependency mismatch:** run `npm install` after pulling the branch.
 
 ## Technology
@@ -68,9 +68,21 @@ This is an educational/research prototype using face landmarks and a simple EAR 
 
 ## Local development links
 
-The frontend is currently running on the development machine at:
+## Local development links and current run summary
+
+The frontend's current local development URL is:
 
 - **Frontend:** http://localhost:3004
 - **Local network:** http://192.168.1.2:3004
 
-> These are temporary development URLs, not public deployment links. They work only while `npm run dev` is running. Next.js may select a different port if 3004 is occupied; always use the URL printed in the terminal. The current EdgeML-Drive demo does not require a separate application backend: webcam processing and MediaPipe inference run in the browser.
+> **Note:** These are temporary development URLs, not public deployment links. They work only while `npm run dev` is running. Use **http://localhost:3004** for the current setup. If the port is occupied, use the alternate URL printed by Next.js. The current EdgeML-Drive demo does not require a separate application backend: webcam processing and MediaPipe inference run in the browser.
+
+### Current project summary
+- Frontend framework: Next.js 15 / React 19 / TypeScript
+- Live detection: MediaPipe Face Landmarker with Eye Aspect Ratio (EAR) heuristic
+- Frontend URL for this local run: http://localhost:3004
+- Network URL for this local run: http://192.168.1.2:3004
+- Backend: Not required for this browser-based prototype
+- Start command: `npm run dev`
+- Install command: `npm install`
+- Build check: `npm run build`
