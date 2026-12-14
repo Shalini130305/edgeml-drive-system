@@ -68,3 +68,29 @@ npm run build
 npm run start
 ``
 
+## Dependency installation note
+
+The project manifest has been cleaned up to remove unused `autumn-js` and `better-auth` packages. They were not referenced by the application source and caused npm's peer-dependency resolver to fail (`autumn-js` required a newer `better-auth` peer version).
+
+Use the standard install command; do not use `--force` or `--legacy-peer-deps`:
+
+```bash
+npm install
+npm run dev
+```
+
+If you cloned the repository before this fix, pull the latest changes first:
+
+```bash
+git pull origin main
+```
+
+If a previous failed install left a partial `node_modules` folder, remove only that generated folder and reinstall:
+
+```bash
+rm -rf node_modules
+npm install
+```
+
+The lockfile may be refreshed by `npm install` to match the current manifest. Do not delete your source files.
+
