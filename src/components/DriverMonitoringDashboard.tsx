@@ -6,7 +6,7 @@ import { AlertTriangle, Camera, CameraOff, Eye, ShieldCheck, Volume2 } from "luc
 
 type DetectionStatus = "initializing" | "monitoring" | "alert" | "no-face" | "error" | "stopped";
 
-const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm";
+const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.17/wasm";
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 const LEFT_EYE = [362, 385, 387, 263, 373, 380];
 const RIGHT_EYE = [33, 160, 158, 133, 153, 144];
@@ -169,7 +169,7 @@ export default function DriverMonitoringDashboard() {
       };
       animationRef.current = requestAnimationFrame(processFrame);
     } catch (e) {
-      const text = e instanceof Error ? e.message : "Unable to initialize camera or face model.";
+      const text = e instanceof Error ? `${e.name}: ${e.message}` : e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : String(e);
       setError(text);
       setMessage("Detection could not start.");
       setStatus("error");
