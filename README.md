@@ -58,6 +58,10 @@ The `dev` script pins Next.js to port 3004. If port 3004 is already occupied, st
 
 Camera permission is required. If access was previously denied, open the browser's site settings for localhost, allow camera access, and reload the page.
 
+## Face model compatibility
+
+The app attempts MediaPipe GPU acceleration first and automatically falls back to the CPU delegate if GPU initialization is unavailable. The first model load requires an internet connection to download the MediaPipe runtime and face-landmarker model.
+
 ## How detection works
 
 1. The user starts the camera and grants browser permission.
