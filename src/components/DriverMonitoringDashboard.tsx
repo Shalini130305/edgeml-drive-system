@@ -85,15 +85,7 @@ export default function DriverMonitoringDashboard() {
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error("Camera API is unavailable. Open this app on localhost or HTTPS.");
       }
-      const vision = await FilesetResolver.forVisionTasks(WASM_URL);
-      const landmarker = await FaceLandmarker.createFromOptions(vision, {
-        baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
-        runningMode: "VIDEO",
-        numFaces: 1,
-        outputFaceBlendshapes: false,
-        outputFacialTransformationMatrixes: false
-      });
-      landmarkerRef.current = landmarker;
+      // Start the webcam first so the user can immediately see the live preview.
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
@@ -102,8 +94,34 @@ export default function DriverMonitoringDashboard() {
       if (!videoRef.current) throw new Error("Video element is not ready.");
       videoRef.current.srcObject = stream;
       await videoRef.current.play();
+
+      setMessage("Camera is on. Loading the face detection model…");
+      const vision = await FilesetResolver.forVisionTasks(WASM_URL);
+
+      // GPU is faster when supported. Fall back to CPU on browsers/devices
+      // where the WebGL delegate cannot initialize.
+      let landmarker: FaceLandmarker;
+      try {
+        landmarker = await FaceLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
+          runningMode: "VIDEO",
+          numFaces: 1,
+          outputFaceBlendshapes: false,
+          outputFacialTransformationMatrixes: false
+        });
+      } catch (gpuError) {
+        console.warn("MediaPipe GPU delegate unavailable; retrying with CPU.", gpuError);
+        landmarker = await FaceLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: MODEL_URL, delegate: "CPU" },
+          runningMode: "VIDEO",
+          numFaces: 1,
+          outputFaceBlendshapes: false,
+          outputFacialTransformationMatrixes: false
+        });
+      }
+      landmarkerRef.current = landmarker;
       setStatus("monitoring");
-      setMessage("Face landmark tracking active. Keep your face visible to the camera.");
+      setMessage("Face landmark model loaded. Keep your face visible to the camera.");
 
       const processFrame = () => {
         const video = videoRef.current;
@@ -199,7 +217,7 @@ export default function DriverMonitoringDashboard() {
               {isAlert && <div className="absolute inset-x-0 top-0 bg-red-600/90 text-center py-2 font-semibold animate-pulse">DROWSINESS WARNING</div>}
             </div>
             <div className="flex flex-wrap gap-3">
-              <button onClick={startCamera} disabled={status === "initializing" || status === "monitoring" || status === "alert" || status === "no-face"} className="rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 font-semibold px-5 py-3">Start Detection</button>
+              <button onClick={startCamera} disabled={status === "initializing" || status === "monitoring" || status === "alert"} className="rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 font-semibold px-5 py-3">Start Detection</button>
               <button onClick={stopCamera} disabled={status === "stopped"} className="rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-50 px-5 py-3">Stop Camera</button>
               <label className="flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" checked={alertEnabled} onChange={(e) => setAlertEnabled(e.target.checked)} /> <Volume2 className="w-4 h-4" /> Sound alert</label>
             </div>
