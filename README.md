@@ -1,25 +1,10 @@
-# EdgeML-Drive X — Driver Drowsiness Monitoring
+# EdgeML-Drive — Live Driver Drowsiness Detection
 
-> **Open the app locally:** [http://localhost:3000](http://localhost:3000)  
-> Start the app first with `npm run dev`. This link works only on the Mac running the development server.
+A Next.js application that runs a browser-based driver drowsiness research prototype using the webcam and MediaPipe Face Landmarker.
 
-A Next.js web interface for an EdgeML driver-monitoring prototype. The browser can display a live webcam preview after you grant camera permission. **The current repository does not yet include an integrated trained drowsiness model for real camera-based inference.** Eye, head-position, emotion, biometric and model-performance values shown in the prototype are illustrative placeholders and must not be treated as safety measurements.
+## Run locally on macOS
 
-## Quick local access
-
-**[▶ Open EdgeML-Drive X — http://localhost:3000](http://localhost:3000)**
-
-This is a local-only link. It works on the same Mac where the Next.js development server is running; it is not a public website link and will not open for other GitHub visitors.
-
-## Run locally on your Mac
-
-### 1. Requirements
-- Node.js 18 or later
-- npm
-- A webcam (built-in or USB)
-
-### 2. Start the application
-Open Terminal and run:
+Requirements: Node.js 18+, npm, and a webcam.
 
 ```bash
 git clone https://github.com/Shalini130305/edgeml-drive-system.git
@@ -28,83 +13,55 @@ npm install
 npm run dev
 ```
 
-Keep the Terminal window running while using the app. Press `Ctrl + C` to stop the development server.
+Open the exact localhost URL printed by Next.js (normally http://localhost:3000). Keep the terminal process running. Press Ctrl+C to stop.
 
-### 3. Enable the webcam
-1. Open the app at `http://localhost:3000`.
-2. Navigate to **Live Demo → Driver Monitoring Dashboard**.
-3. Select **Start Camera**.
-4. Allow camera access in your browser when prompted.
-5. Select **Stop Camera** to release the webcam.
+If you already cloned the repository:
 
-Camera access normally requires localhost or HTTPS. If permission was denied, update the browser's site settings and reload the page.
+```bash
+cd /path/to/edgeml-drive-system
+git pull origin main
+npm install
+npm run dev
+```
 
-## What is live, and what is not?
+## How detection works
 
-| Capability | Current status |
-|---|---|
-| Browser webcam preview | Live after permission is granted |
-| Camera start/stop and stream cleanup | Implemented |
-| Actual face landmark detection | Not integrated |
-| Actual eye-closure / EAR analysis | Not integrated |
-| Actual drowsiness classification from webcam | Not integrated |
-| Emotion, biometric and federated-learning panels | Demonstration/simulated UI; not physical sensor or model output |
+1. The user explicitly starts the camera and grants browser permission.
+2. MediaPipe Face Landmarker loads its WASM runtime and face-landmark model.
+3. The browser processes webcam frames locally and reads the eye landmark coordinates.
+4. Eye Aspect Ratio (EAR) is calculated for both eyes and averaged.
+5. When EAR remains below a configurable heuristic threshold for the configured duration, the interface raises a drowsiness warning and optionally plays a short tone.
 
-The live camera box is a preview guide, not a computer-vision detection result. No drowsiness score or alert from this UI should be used to make driving decisions.
+Default prototype settings in `src/components/DriverMonitoringDashboard.tsx`:
+- EAR threshold: 0.21
+- Eye-closure warning duration: 1.5 seconds
+- Sound warning: enabled by default
 
-## Next implementation milestone for true live AI detection
+These are starting heuristics, not medically or scientifically validated thresholds. They may need calibration for camera placement, lighting, glasses, face geometry and frame rate.
 
-To make this a genuine live drowsiness detector, integrate a browser-compatible face-landmark model (for example, MediaPipe Face Landmarker), calculate eye aspect ratio / eye-closure duration and optionally head-pose indicators from landmarks, smooth predictions over time, and trigger a clear warning only after validated thresholds. Evaluate on representative datasets and real-world lighting conditions before making accuracy claims or using it for safety-critical decisions.
+## Privacy and credentials
+
+- No login, API key, access token, or backend authentication is required for this local demo.
+- Camera access is requested only after the user presses Start Detection.
+- Webcam frames are processed in the browser; this application does not upload them to an application server.
+- The MediaPipe WASM runtime and model are downloaded from public CDN / Google-hosted model URLs on first use; internet access is needed for the initial model load.
+- Stop Camera releases the webcam stream.
+- No camera footage is stored by this application.
+
+## Limitations and safety
+
+This is an educational/research prototype using face landmarks and a simple EAR heuristic, not a trained drowsiness classifier and not a safety-certified driver monitoring system. False positives and false negatives are possible. It does not measure sleepiness directly and must not be used as the sole basis for driving decisions. Validate on representative data and under real-world conditions before any safety-related deployment.
+
+## Troubleshooting
+
+- **Camera blocked:** allow camera access for localhost in browser site settings and reload.
+- **No face detected:** improve lighting, face the camera, and remove obstructions.
+- **Model fails to load:** check internet access and reload; the model/WASM assets are fetched on demand.
+- **Port 3000 busy:** use the alternate localhost port printed by Next.js.
+- **Dependency mismatch:** run `npm install` after pulling the branch.
 
 ## Technology
-- Next.js 15 / React 19
-- TypeScript
-- Tailwind CSS
-- Recharts and Lucide icons
 
-## Privacy
-The camera stream is requested by the browser only after the user presses **Start Camera** and grants permission. Stop the camera when finished. The current frontend preview does not upload webcam frames to a server.
-
-## Development commands
-
-```bash
-npm run dev
-npm run build
-npm run start
-```
-
-## Dependency installation note
-
-The project manifest has been cleaned up to remove unused `autumn-js` and `better-auth` packages. They were not referenced by the application source and caused npm's peer-dependency resolver to fail (`autumn-js` required a newer `better-auth` peer version).
-
-Use the standard install command; do not use `--force` or `--legacy-peer-deps`:
-
-```bash
-npm install
-npm run dev
-```
-
-If you cloned the repository before this fix, pull the latest changes first:
-
-```bash
-git pull origin main
-```
-
-If a previous failed install left a partial `node_modules` folder, remove only that generated folder and reinstall:
-
-```bash
-rm -rf node_modules
-npm install
-```
-
-The lockfile may be refreshed by `npm install` to match the current manifest. Do not delete your source files.
-
----
-
-## Quick Summary
-
-**Run the project:** `npm run dev`
-
-**Open the local application:** [▶ http://localhost:3000](http://localhost:3000)
-
-**Important:** Keep the development server running in Terminal. This localhost link works only on the Mac running the app; it is not a public deployment link.
+- Next.js 15 / React 19 / TypeScript
+- MediaPipe Tasks Vision Face Landmarker
+- Browser MediaDevices API and Web Audio API
