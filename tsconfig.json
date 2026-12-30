@@ -23,5 +23,10 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    // Unused scaffold component with Recharts v3 type incompatibilities;
+    // not imported by the app. Remove this line if it is adopted.
+    "src/components/ui/chart.tsx"
+  ]
 }
