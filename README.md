@@ -13,7 +13,7 @@ A Next.js web application for a browser-based driver drowsiness research prototy
 - **Frontend:** http://localhost:3004
 - **Start camera:** Open the app, select **Start Detection**, and allow camera access in your browser.
 - **Stop camera:** Select **Stop Camera** to release the webcam.
-- **Backend:** No separate application backend is required for this browser-based prototype. Face landmark processing runs in the browser.
+- **Backend:** Face landmark processing runs in the browser. A small Next.js API (same app) provides `/api/health` and session/event persistence — see *API and database* below.
 
 The localhost link works only on the Mac running the development server. It is not a public website link and will not open for other GitHub visitors.
 
@@ -69,6 +69,8 @@ The app uses the pinned `@mediapipe/tasks-vision` **0.10.17** package and loads 
 3. Webcam frames are processed in the browser and eye landmark coordinates are read.
 4. Eye Aspect Ratio (EAR) is calculated for both eyes and averaged.
 5. If EAR remains below the configured heuristic threshold for the configured duration, the interface raises a drowsiness warning and can play a short tone.
+6. Mouth Aspect Ratio (MAR, inner-lip height ÷ mouth width) is monitored the same way: a wide-open mouth sustained past the yawn duration raises a yawning warning.
+7. Thresholds (EAR, MAR, alert duration) are adjustable in the dashboard, and completed sessions/events are saved via the API when reachable.
 
 Default prototype settings in `src/components/DriverMonitoringDashboard.tsx`:
 - EAR threshold: 0.21
@@ -126,7 +128,60 @@ npm run start
 | Camera | Start Detection → Allow camera |
 | Stop camera | Stop Camera |
 | Detection | MediaPipe Face Landmarker + EAR heuristic |
-| Backend | Not required for this browser prototype |
+| Backend | Next.js API routes in the same app (`/api/health`, `/api/sessions`, …) |
+| Database | PostgreSQL via `DATABASE_URL` (tables auto-created); in-memory fallback for local dev |
 | Build check | `npm run build` |
 
 **Important:** Keep the development server running in Terminal. The localhost link is available only on the Mac running the app; it is not a public deployment link.
+
+## API and database
+
+The same Next.js app serves a small REST API (no separate backend service needed):
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/health` | App status, persistence kind (`postgres`/`memory`), database reachability, timestamp |
+| `POST /api/sessions` | Create a monitoring session (`earThreshold`, `alertDurationMs`, `marThreshold`) |
+| `GET /api/sessions?limit=20` | Recent sessions |
+| `GET /api/sessions/:id` / `PATCH /api/sessions/:id` | Fetch a session / end it with alert+yawn counts |
+| `GET`/`POST /api/sessions/:id/events` | List / record detection events (`drowsiness_alert`, `eye_closure`, `yawn`, `no_face`) |
+
+Persistence: if `DATABASE_URL` (PostgreSQL) is set, sessions/events are stored in
+`driver_sessions` / `detection_events` (schema: `db/schema.sql`, auto-created on first use).
+If it is not set, a temporary in-memory store is used for local development —
+`/api/health` reports `persistence: "memory"` and data is lost on restart. Only numeric
+metrics are stored, never webcam frames or images. If the API is unreachable the
+dashboard still runs detection and keeps session history on the device (localStorage).
+
+### Environment variables
+
+See `.env.example`. Summary:
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | Production: yes | PostgreSQL connection string (secret — Vercel/Render settings only) |
+| `NEXT_PUBLIC_API_BASE_URL` | No | Base URL if the API is deployed separately; empty = same origin |
+| `ALLOWED_ORIGINS` | No | Comma-separated CORS origins for cross-origin API calls |
+
+## Deployment
+
+**Recommended: Vercel (frontend + API) + Neon Postgres.**
+
+1. Create a free Neon Postgres database and copy its connection string.
+2. In Vercel, import this GitHub repository (root directory = repo root, framework = Next.js;
+   `vercel.json` already sets build/install commands).
+3. Set `DATABASE_URL` in Vercel project environment variables (Production + Preview).
+   Optionally set `ALLOWED_ORIGINS` to your Vercel domain.
+4. Deploy. Preview deployments are created per branch/PR automatically.
+5. Verify: open the site (HTTPS enables webcam permission), call `/api/health`
+   (expect `persistence: "postgres"`, `database: "ok"`), start the camera, and check
+   that a session appears in *Session history*.
+
+**Alternative host: Render.** `render.yaml` defines a single Node web service running
+this same app (`npm install && npm run build`, `npm start`, health check `/api/health`).
+Set `DATABASE_URL` and `ALLOWED_ORIGINS` in the Render dashboard. If you deploy the API
+on Render, set `NEXT_PUBLIC_API_BASE_URL=https://<your-service>.onrender.com` on the frontend.
+
+After any deployment, redeploy by merging to `main` (production) or pushing a branch
+(preview). Run `npm run typecheck && npm run lint && npm run build` before merging —
+CI (`.github/workflows/ci.yml`) runs the same checks on every push/PR.

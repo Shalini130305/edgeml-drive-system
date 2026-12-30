@@ -1,0 +1,18 @@
+# Optional single-service deployment of this Next.js app (frontend + API)
+# on Render, as an alternative to Vercel. The recommended production setup
+# is Vercel (frontend+API) + Neon Postgres; see README "Deployment".
+services:
+  - type: web
+    name: edgeml-drive
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_URL
+        sync: false # set in the Render dashboard; never commit it
+      - key: ALLOWED_ORIGINS
+        sync: false # comma-separated frontend origins for CORS
